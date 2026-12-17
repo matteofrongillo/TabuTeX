@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=TabuTeX
+Comment=Design LaTeX tables visually
+Exec=tabutex %f
+Icon=tabutex
+Terminal=false
+Categories=Office;
+Keywords=Table;LaTeX;TeX;
+MimeType=application/x-tabutex;
+StartupNotify=true

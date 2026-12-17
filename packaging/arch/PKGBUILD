@@ -1,0 +1,40 @@
+# Build from the packaging/arch directory in a complete TabuTeX checkout.
+pkgname=tabutex
+pkgver=0.5.0
+pkgrel=1
+pkgdesc='Visual LaTeX table designer for Linux'
+arch=('x86_64')
+url='https://github.com/matteofrongillo/TabuTeX'
+license=('MIT' 'OFL-1.1' 'LPPL-1.3c')
+depends=('glibc' 'libgcc' 'hicolor-icon-theme' 'libxkbcommon' 'libglvnd' 'wayland' 'libx11' 'libxrandr' 'libxcursor' 'libxi' 'xdg-desktop-portal' 'xdg-utils')
+makedepends=('cargo')
+optdepends=('tectonic: PDF, PNG and SVG export' 'poppler: PDF cropping and PNG and SVG conversion')
+options=('!debug')
+
+build() {
+    cd "$startdir/../.."
+    export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$HOME/rust_target}"
+    cargo build --release --locked
+}
+
+check() {
+    cd "$startdir/../.."
+    export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$HOME/rust_target}"
+    cargo test --release --locked
+}
+
+package() {
+    cd "$startdir/../.."
+    export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$HOME/rust_target}"
+    install -Dm755 "$CARGO_TARGET_DIR/release/tabutex" "$pkgdir/usr/bin/tabutex"
+    install -Dm644 assets/tabutex.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/tabutex.svg"
+    install -Dm644 "$startdir/tabutex.desktop" "$pkgdir/usr/share/applications/tabutex.desktop"
+    install -Dm644 "$startdir/tabutex.xml" "$pkgdir/usr/share/mime/packages/tabutex.xml"
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+    install -Dm644 assets/NotoSans-OFL.txt "$pkgdir/usr/share/licenses/$pkgname/NotoSans-OFL.txt"
+    install -Dm644 assets/cmu/OFL.txt "$pkgdir/usr/share/licenses/$pkgname/cmu/OFL.txt"
+    install -Dm644 assets/math/* -t "$pkgdir/usr/share/licenses/$pkgname/math/"
+    install -Dm644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
+    install -Dm644 assets/*.png -t "$pkgdir/usr/share/doc/$pkgname/assets/"
+    install -Dm644 examples/*.tabutex -t "$pkgdir/usr/share/doc/$pkgname/examples/"
+}

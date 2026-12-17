@@ -1,0 +1,25 @@
+[package]
+name="tabutex"
+version="0.5.0"
+edition="2024"
+license="MIT"
+description="Visual LaTeX table designer for Linux"
+repository="https://github.com/matteofrongillo/TabuTeX"
+readme="README.md"
+
+[dependencies]
+eframe={version="0.32", default-features=false, features=["default_fonts","glow","wayland","x11"]}
+serde={version="1",features=["derive"]}
+serde_json="1"
+anyhow="1"
+image={version="0.25",default-features=false,features=["png","jpeg"]}
+resvg={version="0.45",default-features=false}
+rfd="0.15"
+directories="6"
+tempfile="3"
+pathdiff="0.2"
+lopdf={version="0.36",default-features=false}
+latex-rust={version="=2.1.1",features=["png"]}
+
+[profile.dev]
+debug=0
