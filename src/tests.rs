@@ -498,6 +498,58 @@ fn header_context_actions() {
     ed.app.t.validate().unwrap();
 }
 #[test]
+fn panel_drag_limits_preserve_the_grid() {
+    let mut ed = Editor::new();
+    ed.app.source = true;
+    ed.app.props = true;
+    ed.idle();
+    let before = ed.app.t.clone();
+    let rect = |ed: &Editor, name| {
+        egui::containers::panel::PanelState::load(&ed.ctx, Id::new(name))
+            .unwrap()
+            .rect
+    };
+    let drag = |ed: &mut Editor, a, b| {
+        let button = |pos, pressed| Event::PointerButton {
+            pos,
+            pressed,
+            button: PointerButton::Primary,
+            modifiers: Modifiers::NONE,
+        };
+        ed.frame(vec![Event::PointerMoved(a), button(a, true)]);
+        ed.frame(vec![Event::PointerMoved(b)]);
+        ed.frame(vec![button(b, false)]);
+        ed.idle();
+    };
+    for (name, delta, expected) in [
+        ("source", vec2(650., 0.), 280.),
+        ("required-packages", vec2(0., 90.), 105.),
+        ("required-packages", vec2(0., -120.), 225.),
+        ("source", vec2(-900., 0.), 910.),
+        ("props", vec2(0., 160.), 105.),
+        ("props", vec2(0., -150.), 255.),
+    ] {
+        let panel = rect(&ed, name);
+        let a = if name == "source" {
+            panel.left_center()
+        } else {
+            panel.center_top()
+        };
+        drag(&mut ed, a, a + delta);
+        let panel = rect(&ed, name);
+        let actual = if name == "source" {
+            panel.width()
+        } else {
+            panel.height()
+        };
+        assert!(
+            (actual - expected).abs() < 2.,
+            "{name}: {actual} vs {expected}"
+        );
+    }
+    assert_eq!(ed.app.t, before);
+}
+#[test]
 fn drag_multiple_rows() {
     let mut ed = Editor::new();
     let p = pos2(134., 279.);

@@ -175,6 +175,7 @@ impl App {
         ctx.set_fonts(fonts);
         ctx.options_mut(|o| o.input_options.zoom_modifier = Modifiers::CTRL);
         ctx.all_styles_mut(|s| {
+            s.interaction.resize_grab_radius_side = 5.;
             s.spacing.item_spacing = vec2(8., 6.);
             s.spacing.button_padding = vec2(9., 5.);
             s.spacing.interact_size.y = 26.;

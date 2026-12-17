@@ -1,4 +1,23 @@
 use super::*;
+
+fn divider_grip(ctx: &Context, panel: &Response, vertical: bool) {
+    let (center, size) = if vertical {
+        (panel.rect.left_center() + vec2(2., 0.), vec2(4., 38.))
+    } else {
+        (panel.rect.center_top() + vec2(0., 2.), vec2(38., 4.))
+    };
+    let grip = Rect::from_center_size(center, size);
+    let color = if ctx
+        .pointer_hover_pos()
+        .is_some_and(|p| grip.expand(5.).contains(p))
+    {
+        ACCENT
+    } else {
+        ctx.style().visuals.widgets.noninteractive.bg_stroke.color
+    };
+    ctx.layer_painter(panel.layer_id)
+        .rect_filled(grip, 2., color);
+}
 fn combo(ui: &mut Ui, id: &str, value: &mut usize, items: &[&str]) {
     ComboBox::from_id_salt(id)
         .selected_text(items[*value])
@@ -704,15 +723,21 @@ impl App {
         }
     }
     pub fn inspector(&mut self, ctx: &Context) {
-        TopBottomPanel::bottom("props")
+        let max_height = (ctx.available_rect().height() - 160.).max(105.);
+        let panel = TopBottomPanel::bottom("props")
             .resizable(true)
             .default_height(186.)
-            .min_height(105.)
+            .height_range(105.0..=max_height)
             .show(ctx, |ui| {
+                // Reserve the scrollbar gutter even when everything fits.
+                ui.spacing_mut().scroll = egui::style::ScrollStyle::solid();
                 let id = self.id();
                 let a = self.area();
                 ScrollArea::vertical()
                     .id_salt("prop_scroll")
+                    .auto_shrink([false, false])
+                    .min_scrolled_height(0.)
+                    .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysVisible)
                     .show(ui, |ui| {
                         ui.horizontal_wrapped(|ui| {
                             ui.strong(format!("Cell {}", address(self.start)));
@@ -830,6 +855,7 @@ impl App {
                         }
                     });
             });
+        divider_grip(ctx, &panel.response, false);
     }
     pub fn status_bar(&mut self, ctx: &Context) {
         TopBottomPanel::bottom("status").show(ctx, |ui| {
@@ -858,11 +884,13 @@ impl App {
         });
     }
     pub fn source_panel(&mut self, ctx: &Context) {
-        SidePanel::right("source")
+        let max_width = (ctx.available_rect().width() - 400.).max(280.);
+        let panel = SidePanel::right("source")
             .resizable(true)
             .default_width(410.)
-            .width_range(280.0..=ctx.screen_rect().width() * 0.64)
+            .width_range(280.0..=max_width)
             .show(ctx, |ui| {
+                ui.set_min_width(ui.available_width());
                 let src = self.src();
                 ui.add_space(5.);
                 ui.horizontal_wrapped(|ui| {
@@ -910,7 +938,45 @@ impl App {
                     prev.is_some_and(|id| id != self.id())
                 });
                 let mut offset = 0;
-                let height = (ui.available_height() - 145.).max(100.);
+                let max_height = (ui.available_height() - 120.).max(105.);
+                let packages = TopBottomPanel::bottom("required-packages")
+                    .resizable(true)
+                    .default_height(145.)
+                    .height_range(105.0..=max_height)
+                    .frame(Frame::NONE.inner_margin(Margin::symmetric(0, 6)))
+                    .show_inside(ui, |ui| {
+                        ui.horizontal_wrapped(|ui| {
+                            ui.strong("Required packages");
+                            if ui.small_button("Copy").clicked() {
+                                ctx.copy_text(src.packages.clone())
+                            }
+                            if ui
+                                .small_button("Full document")
+                                .on_hover_text("Copy standalone LaTeX document")
+                                .clicked()
+                            {
+                                ctx.copy_text(src.document())
+                            }
+                        });
+                        ScrollArea::vertical()
+                            .id_salt("packages")
+                            .min_scrolled_height(0.)
+                            .auto_shrink([false, false])
+                            .show(ui, |ui| {
+                                if src.packages.is_empty() {
+                                    ui.weak("No additional packages");
+                                } else {
+                                    ui.add(
+                                        Label::new(
+                                            RichText::new(src.packages.as_str()).monospace(),
+                                        )
+                                        .wrap(),
+                                    );
+                                }
+                            });
+                    });
+                divider_grip(ctx, &packages.response, false);
+                let height = ui.available_height();
                 ScrollArea::vertical()
                     .id_salt("code")
                     .auto_shrink([false, false])
@@ -992,28 +1058,8 @@ impl App {
                             offset += line.len() + 1;
                         }
                     });
-                ui.separator();
-                ui.horizontal(|ui| {
-                    ui.strong("Required packages");
-                    if ui.small_button("Copy").clicked() {
-                        ctx.copy_text(src.packages.clone())
-                    }
-                    if ui
-                        .small_button("Full document")
-                        .on_hover_text("Copy standalone LaTeX document")
-                        .clicked()
-                    {
-                        ctx.copy_text(src.document())
-                    }
-                });
-                ScrollArea::vertical().id_salt("packages").show(ui, |ui| {
-                    if src.packages.is_empty() {
-                        ui.weak("No additional packages");
-                    } else {
-                        ui.monospace(src.packages);
-                    }
-                });
             });
+        divider_grip(ctx, &panel.response, true);
     }
     pub fn dialogs(&mut self, ctx: &Context) {
         if self.new_dialog || (self.startup && !self.recovery) {
