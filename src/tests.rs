@@ -221,6 +221,7 @@ fn icon_and_profile() {
 fn interactive_grid() {
     let ctx = Context::default();
     let mut app = App::new(&ctx);
+    app.install(read(&PathBuf::from("examples/measurements.tabutex")).unwrap());
     app.recovery = false;
     app.prefs.autosave = false;
     app.zoom = 1.;
@@ -297,6 +298,7 @@ fn settings_opens_profile() {
     }
     let ctx = Context::default();
     let mut app = App::new(&ctx);
+    app.install(read(&PathBuf::from("examples/measurements.tabutex")).unwrap());
     app.recovery = false;
     let mut run = |events| {
         ctx.run(
@@ -355,6 +357,7 @@ impl Editor {
     fn new() -> Self {
         let ctx = Context::default();
         let mut app = App::new(&ctx);
+        app.install(read(&PathBuf::from("examples/measurements.tabutex")).unwrap());
         app.recovery = false;
         app.snapshot = None;
         let mut editor = Self {
@@ -734,4 +737,24 @@ fn zoom_handles_fractional_wheels_and_modifier_state() {
     let _ = ed.ctx.run(input, |ctx| ed.app.frame(ctx));
     ed.idle();
     assert!((ed.app.zoom - 1.1).abs() < 0.001);
+}
+
+#[test]
+fn startup_creates_blank_table_or_opens_project() {
+    let ctx = Context::default();
+    let mut editor = Editor {
+        app: App::new(&ctx),
+        ctx,
+        labels: vec![],
+    };
+    editor.idle();
+    editor.label("Open project…");
+    editor.app.options = [5, 2, 0, 2];
+    editor.choose("Create table");
+    assert!(!editor.app.startup);
+    assert_eq!(editor.app.t.cells.len(), 10);
+    assert!(editor.app.undo.is_empty());
+    let mut app = App::new(&editor.ctx);
+    app.load("examples/inline-math.tabutex".into());
+    assert!(!app.startup && app.path.is_some());
 }

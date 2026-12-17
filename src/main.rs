@@ -95,6 +95,7 @@ struct App {
     source: bool,
     props: bool,
     settings: Option<usize>,
+    startup: bool,
     new_dialog: bool,
     options: [usize; 4],
     new_width: f32,
@@ -180,8 +181,7 @@ impl App {
             s.visuals.selection.bg_fill = ACCENT;
             s.visuals.selection.stroke = Stroke::new(1., Color32::WHITE);
         });
-        let t: Table = serde_json::from_str(include_str!("../examples/measurements.tabutex"))
-            .expect("Bundled project");
+        let t = Table::new(4, 3, 0, 2);
         let mut a = Self {
             saved: t.clone(),
             t,
@@ -223,6 +223,7 @@ impl App {
             source: true,
             props: true,
             settings: None,
+            startup: true,
             new_dialog: false,
             options: [4, 3, 0, 2],
             new_width: 150.,
@@ -313,6 +314,8 @@ impl App {
         }
     }
     fn install(&mut self, t: Table) {
+        self.startup = false;
+        self.new_dialog = false;
         self.reset();
         self.t = t;
         self.saved = self.t.clone();
@@ -529,7 +532,8 @@ impl App {
     }
     // Consume Tab before egui assigns keyboard focus to the next toolbar control.
     fn grid_keys(&mut self, ctx: &Context, input: &mut RawInput) {
-        if self.recovery
+        if self.startup
+            || self.recovery
             || self.new_dialog
             || self.pending.is_some()
             || self.settings.is_some()
@@ -690,17 +694,27 @@ impl App {
                 _ => (),
             }
         }
-        self.shortcuts(ctx);
-        self.menu(ctx);
-        self.ribbon(ctx);
-        self.status_bar(ctx);
-        if self.source {
-            self.source_panel(ctx)
+        if self.startup {
+            CentralPanel::default().show(ctx, |_| {});
+            if !self.recovery
+                && self.error.is_empty()
+                && ctx.input_mut(|i| i.consume_key(Modifiers::COMMAND, Key::O))
+            {
+                self.act(ctx, Action::Open);
+            }
+        } else {
+            self.shortcuts(ctx);
+            self.menu(ctx);
+            self.ribbon(ctx);
+            self.status_bar(ctx);
+            if self.source {
+                self.source_panel(ctx)
+            }
+            if self.props {
+                self.inspector(ctx)
+            }
+            self.canvas(ctx);
         }
-        if self.props {
-            self.inspector(ctx)
-        }
-        self.canvas(ctx);
         self.dialogs(ctx);
         if !self.history && self.t != before {
             if !self.dragging {

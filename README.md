@@ -1,6 +1,6 @@
 # TabuTeX
 
-TabuTeX is a Rust desktop editor for designing LaTeX tables on Linux. Edit the grid on the left and copy the generated LaTeX on the right. The example at startup is editable. Choose **+ New** for a blank grid.
+TabuTeX is a Rust desktop editor for designing LaTeX tables on Linux. Edit the grid on the left and copy the generated LaTeX on the right. Start with **Create a table** or choose **Open project**. Opening a .tabutex file directly skips this screen.
 
 ![TabuTeX previewing a formula as the cell is edited](assets/editor.png)
 

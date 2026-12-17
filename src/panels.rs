@@ -1016,14 +1016,24 @@ impl App {
             });
     }
     pub fn dialogs(&mut self, ctx: &Context) {
-        if self.new_dialog {
+        if self.new_dialog || (self.startup && !self.recovery) {
             let mut open = true;
-            Window::new("Create a table")
-                .open(&mut open)
+            let mut window = Window::new("Create a table");
+            if !self.startup {
+                window = window.open(&mut open);
+            }
+            window
                 .collapsible(false)
                 .resizable(false)
                 .anchor(Align2::CENTER_CENTER, Vec2::ZERO)
                 .show(ctx, |ui| {
+                    if self.startup {
+                        ui.horizontal(|ui| {
+                            ui.image((self.logo.id(), vec2(36., 36.)));
+                            ui.heading("TabuTeX");
+                        });
+                        ui.separator();
+                    }
                     Grid::new("newtable").spacing([18., 12.]).show(ui, |ui| {
                         ui.label("Environment");
                         combo(ui, "newenv", &mut self.options[2], &ENVS);
@@ -1050,14 +1060,25 @@ impl App {
                         ui.end_row();
                     });
                     ui.separator();
-                    if ui.button("Create table").clicked() {
+                    if ui
+                        .add_sized(
+                            [ui.available_width(), 34.],
+                            Button::new(RichText::new("Create table").color(Color32::WHITE))
+                                .fill(ACCENT),
+                        )
+                        .clicked()
+                    {
                         let [n, m, e, k] = self.options;
                         let mut t = Table::new(n, m, e, k);
                         t.resize(self.new_width);
                         t.align = self.new_align;
                         self.install(t);
-                        self.new_dialog = false;
-                        self.clear_recovery();
+                    } else if self.startup
+                        && ui
+                            .add_sized([ui.available_width(), 30.], Button::new("Open project…"))
+                            .clicked()
+                    {
+                        self.act(ctx, Action::Open);
                     }
                 });
             self.new_dialog &= open;
@@ -1104,6 +1125,7 @@ impl App {
                         let (p, t): (Option<PathBuf>, Table) =
                             serde_json::from_slice(&std::fs::read(config("recovery.json"))?)?;
                         t.validate()?;
+                        self.startup = false;
                         self.reset();
                         self.t = t;
                         self.path = p;
