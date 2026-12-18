@@ -413,8 +413,21 @@ impl App {
                             pos2(sheet.left(), table.top()),
                             pos2(table.left() - 3., table.bottom()),
                         );
+                        let corner = Rect::from_min_max(sheet.min, table.min);
+                        let center = corner.center();
+                        p.add(Shape::convex_polygon(
+                            vec![
+                                center + vec2(-6., 6.),
+                                center + vec2(6., -6.),
+                                center + vec2(6., 6.),
+                            ],
+                            muted,
+                            Stroke::NONE,
+                        ));
                         if let Some(pos) = pointer {
-                            let hot = if column_band.contains(pos) {
+                            let hot = if corner.contains(pos) {
+                                Some(corner)
+                            } else if column_band.contains(pos) {
                                 let c = index(&xs, pos.x);
                                 Some(Rect::from_min_max(
                                     pos2(xs[c], column_band.top()),
@@ -597,7 +610,7 @@ impl App {
                             } else {
                                 None
                             };
-                            if header.is_some() {
+                            if header.is_some() || corner.contains(pos) {
                                 ctx.set_cursor_icon(CursorIcon::PointingHand)
                             }
                             if ctx.input(|i| i.pointer.button_pressed(PointerButton::Secondary))
@@ -629,6 +642,12 @@ impl App {
                                 } else {
                                     self.context_at = None;
                                 }
+                            } else if corner.contains(pos)
+                                && ctx.input(|i| i.pointer.primary_pressed())
+                                && self.context_at.is_none()
+                            {
+                                self.select_all_cells();
+                                ctx.memory_mut(|m| m.stop_text_input());
                             } else if res.double_clicked()
                                 && table.contains(pos)
                                 && nearby.is_none()

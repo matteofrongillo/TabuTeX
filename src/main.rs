@@ -267,6 +267,12 @@ impl App {
         self.context_at = None;
         self.inline = false;
     }
+    fn select_all_cells(&mut self) {
+        self.select((0, 0));
+        self.end = (self.t.rows.len() - 1, self.t.cols.len() - 1);
+        self.drag = None;
+        self.focus = false;
+    }
     fn select_headers(&mut self, col: bool, anchor: usize, head: usize) {
         self.select(if col { (0, anchor) } else { (anchor, 0) });
         self.end = if col {
@@ -615,8 +621,7 @@ impl App {
             self.undo(true)
         }
         if key(Key::A) {
-            self.select((0, 0));
-            self.end = (self.t.rows.len() - 1, self.t.cols.len() - 1);
+            self.select_all_cells();
         }
         for e in ctx.input(|i| i.events.clone()) {
             match e {

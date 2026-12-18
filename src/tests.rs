@@ -930,3 +930,17 @@ fn floating_tabularx_in_table_menu() {
     assert_eq!(ed.app.t.env, 8);
     assert!(ed.app.src().code.contains(r"\begin{tabularx}"));
 }
+
+#[test]
+fn corner_selects_all_cells_including_merges() {
+    let mut ed = Editor::new();
+    ed.app.t.merge(Area(1, 0, 2, 1));
+    ed.app.select_headers(true, 2, 2);
+    ed.idle();
+    let before = ed.app.t.clone();
+    let corner = pos2(ed.label("1").x, ed.label("A").y);
+    ed.click(corner, PointerButton::Primary);
+    assert_eq!(ed.app.area(), Area(0, 0, 4, 2));
+    assert!(ed.app.header_axis.is_none());
+    assert_eq!(ed.app.t, before);
+}

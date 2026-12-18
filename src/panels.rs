@@ -157,8 +157,7 @@ impl App {
                     self.clipboard_menu(ui);
                     ui.separator();
                     if command(ui, "Select all cells", "Ctrl+A", true) {
-                        self.select((0, 0));
-                        self.end = (self.t.rows.len() - 1, self.t.cols.len() - 1)
+                        self.select_all_cells();
                     }
                 });
                 ui.menu_button("View", |ui| {
