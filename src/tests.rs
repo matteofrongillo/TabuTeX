@@ -816,3 +816,31 @@ fn startup_creates_blank_table_or_opens_project() {
     app.load("examples/inline-math.tabutex".into());
     assert!(!app.startup && app.path.is_some());
 }
+
+#[test]
+fn middle_pan_moves_only_canvas() {
+    let mut ed = Editor::new();
+    ed.app.zoom = 3.;
+    ed.idle();
+    let p = ed.label("25");
+    let q = p - vec2(30., 20.);
+    let origin = pos2(450., 277.);
+    let event = |pos, pressed| Event::PointerButton {
+        pos,
+        pressed,
+        button: PointerButton::Middle,
+        modifiers: Modifiers::NONE,
+    };
+    ed.frame(vec![Event::PointerMoved(origin), event(origin, true)]);
+    ed.frame(vec![Event::PointerMoved(origin + (q - p))]);
+    ed.frame(vec![event(origin + (q - p), false)]);
+    ed.frame(vec![Event::PointerMoved(p)]);
+    ed.idle();
+    assert!(
+        ed.label("25").distance(q) < 2.,
+        "{p:?} {:?}",
+        ed.label("25")
+    );
+    assert_eq!(ed.app.start, (0, 0));
+    assert_eq!(ed.app.saved, ed.app.t);
+}

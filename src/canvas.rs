@@ -160,6 +160,26 @@ impl App {
                         ..Default::default()
                     })
                     .show(ui, |ui| {
+                        let grab = ui.id().with("middle_pan");
+                        let middle = PointerButton::Middle;
+                        if ctx.input(|i| i.pointer.button_pressed(middle)) {
+                            let inside = self.context_at.is_none()
+                                && ui.rect_contains_pointer(ui.clip_rect());
+                            ctx.data_mut(|d| d.insert_temp(grab, inside));
+                        }
+                        if ctx.input(|i| i.pointer.button_down(middle))
+                            && ctx.data(|d| d.get_temp::<bool>(grab).unwrap_or(false))
+                        {
+                            ctx.set_cursor_icon(CursorIcon::Grabbing);
+                            if ctx.current_pass_index() == 0
+                                && !ctx.input(|i| i.pointer.button_pressed(middle))
+                            {
+                                ui.scroll_with_delta_animation(
+                                    ctx.input(|i| i.pointer.delta()),
+                                    egui::style::ScrollAnimation::none(),
+                                );
+                            }
+                        }
                         // One change per wheel event, independent of redraws and scroll smoothing.
                         if ctx.current_pass_index() == 0
                             && self.context_at.is_none()
