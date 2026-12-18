@@ -20,6 +20,11 @@ fn divider_grip(ctx: &Context, panel: &Response, vertical: bool) {
 }
 fn combo(ui: &mut Ui, id: &str, value: &mut usize, items: &[&str]) {
     ComboBox::from_id_salt(id)
+        .height(if items == ENVS {
+            330.
+        } else {
+            ui.spacing().combo_height
+        })
         .selected_text(items[*value])
         .show_ui(ui, |ui| {
             for (i, label) in items.iter().enumerate() {

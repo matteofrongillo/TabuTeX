@@ -32,6 +32,7 @@ fn all_environments_and_styles() {
         "tabular",
         "tblr",
         "longtblr",
+        "tabularx",
     ]
     .iter()
     .enumerate()
@@ -853,7 +854,7 @@ fn middle_pan_moves_only_canvas() {
 
 #[test]
 fn placement_updates_wrapper_and_packages() {
-    for env in 0..8 {
+    for env in 0..ENVS.len() {
         let mut t = Table::new(2, 2, env, 0);
         assert_eq!(t.placement, "H");
         if matches!(env, 4 | 7) {
@@ -889,4 +890,43 @@ fn placement_dropdown_updates_live_code() {
     ed.choose("H");
     assert!(ed.app.src().code.starts_with(r"\begin{table}[H]"));
     assert!(ed.app.src().packages.contains("{float}"));
+}
+
+#[test]
+fn floating_tabularx_without_caption() {
+    let mut t = Table::new(3, 2, 8, 0);
+    t.resize(123.);
+    t.validate().unwrap();
+    let src = source(&t);
+    assert!(src.code.starts_with(r"\begin{table}[H]"));
+    assert!(src.code.contains(r"\begin{tabularx}{123.00mm}"));
+    assert!(src.code.contains(r"\arraybackslash}X"));
+    assert!(src.code.trim_end().ends_with(r"\end{table}"));
+    assert!(src.packages.contains(r"\usepackage{tabularx}"));
+    assert!(src.packages.contains(r"\usepackage{float}"));
+    t.set_placement("!ht");
+    let saved = serde_json::to_string(&t).unwrap();
+    let loaded: Table = serde_json::from_str(&saved).unwrap();
+    assert_eq!(loaded, t);
+    assert!(source(&loaded).code.starts_with(r"\begin{table}[!ht]"));
+    t.env = 3;
+    assert!(!source(&t).code.contains(r"\begin{table}"));
+}
+
+#[test]
+fn floating_tabularx_in_table_menu() {
+    let mut ed = Editor::new();
+    ed.app.tab = 4;
+    ed.app.t.caption.clear();
+    ed.idle();
+    let menu = ed
+        .labels
+        .iter()
+        .find(|(text, _)| text == "table + tabular")
+        .unwrap()
+        .1;
+    ed.click(menu, PointerButton::Primary);
+    ed.choose("table + tabularx");
+    assert_eq!(ed.app.t.env, 8);
+    assert!(ed.app.src().code.contains(r"\begin{tabularx}"));
 }

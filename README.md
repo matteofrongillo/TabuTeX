@@ -61,6 +61,7 @@ Choose an example on the website or download a project and open it in either edi
 | --- | --- |
 | A regular table | `tabular` |
 | A specific width | `tabular*` for flexible spacing or `tabularx` for flexible columns |
+| A floating table with flexible columns and a specified width | `table + tabularx` |
 | A floating table | `table` or `table*` for a two-column span |
 | A table that continues across pages | `longtable` or `longtblr` |
 | Coloured, dashed or double rules | `tblr` from `tabularray` |

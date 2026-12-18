@@ -2,7 +2,7 @@ use anyhow::{Result, ensure};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, HashMap};
 
-pub const ENVS: [&str; 8] = [
+pub const ENVS: [&str; 9] = [
     "table + tabular",
     "tabular",
     "tabular*",
@@ -11,6 +11,7 @@ pub const ENVS: [&str; 8] = [
     "table* + tabular",
     "tblr",
     "longtblr",
+    "table + tabularx",
 ];
 pub const STYLES: [&str; 6] = [
     "Plain",
@@ -296,7 +297,7 @@ impl Table {
         let (n, m) = (self.rows.len(), self.cols.len());
         ensure!(
             self.version == 1
-                && self.env < 8
+                && self.env < ENVS.len()
                 && self
                     .label
                     .chars()

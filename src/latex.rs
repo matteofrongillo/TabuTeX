@@ -231,7 +231,7 @@ impl Deps {
             top + t.rows[r].above,
             bottom + t.rows[x].below
         );
-        if t.env < 6 {
+        if !matches!(t.env, 6 | 7) {
             if x > r {
                 self.need("multirow");
                 s = format!("\\multirow{{{}}}{{*}}{{{s}}}", x - r + 1)
@@ -361,7 +361,7 @@ pub fn generate(t: &Table, indent: usize, base: &Path) -> Source {
         ..Default::default()
     };
     let mut d = Deps::default();
-    let adv = t.env >= 6;
+    let adv = matches!(t.env, 6 | 7);
     let multi = matches!(t.env, 4 | 7);
     let float = t.float_placement().is_some();
     let wrapper = if t.env == 5 { "table*" } else { "table" };
@@ -374,6 +374,7 @@ pub fn generate(t: &Table, indent: usize, base: &Path) -> Source {
         "tabular",
         "tblr",
         "longtblr",
+        "tabularx",
     ][t.env];
     let spans = t.spans();
     let n = t.rows.len();
@@ -490,7 +491,7 @@ pub fn generate(t: &Table, indent: usize, base: &Path) -> Source {
     if !adv && !compact {
         writeln!(s, "{pad}\\setlength{{\\tabcolsep}}{{0pt}}").unwrap()
     }
-    if matches!(t.env, 3 | 4) {
+    if matches!(env, "tabularx" | "longtable") {
         d.need(env)
     }
     let mut spec = String::new();
@@ -499,14 +500,14 @@ pub fn generate(t: &Table, indent: usize, base: &Path) -> Source {
         spec += vert(0, c);
         let alignment = ["\\raggedright", "\\centering", "\\raggedleft"]
             [t.cells[&t.grid[0][c]].blocks[0].align % 3];
-        if compact && t.env != 3 {
+        if compact && env != "tabularx" {
             write!(
                 spec,
                 ">{{{alignment}\\arraybackslash}}m{{{:.2}mm}}",
                 t.cols[c] - 4.
             )
             .unwrap()
-        } else if t.env == 3 {
+        } else if env == "tabularx" {
             d.need("array");
             write!(
                 spec,
@@ -522,7 +523,7 @@ pub fn generate(t: &Table, indent: usize, base: &Path) -> Source {
     let pos = ["l", "c", "r"][t.align];
     let args = match t.env {
         2 => format!("{{{:.2}mm}}{{@{{\\extracolsep{{\\fill}}}}{spec}}}", t.width),
-        3 => format!("{{{:.2}mm}}{{{spec}}}", t.width),
+        3 | 8 => format!("{{{:.2}mm}}{{{spec}}}", t.width),
         4 => format!("[{pos}]{{{spec}}}"),
         6 | 7 => {
             let options = if t.env == 7 {
