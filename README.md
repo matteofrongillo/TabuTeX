@@ -1,10 +1,97 @@
 # TabuTeX
 
-TabuTeX is a Rust desktop editor for designing LaTeX tables on Linux. Edit the grid on the left and copy the generated LaTeX on the right. Start with **Create a table** or choose **Open project**. Opening a .tabutex file directly skips this screen.
+Build LaTeX tables visually. Edit cells, merge headers and draw borders while TabuTeX updates the LaTeX beside your table. Select a cell to find its source in the code panel.
 
-![TabuTeX previewing a formula as the cell is edited](assets/editor.png)
+**[Open TabuTeX in your browser](https://lunarnotes.ch/tabutex)** · [Install on Linux](#install-on-linux) · [Example projects](#example-projects)
 
-## Install on Arch Linux
+**Windows desktop is coming soon.** You can already use TabuTeX on Windows through the website without installing anything.
+
+![TabuTeX on Linux showing inline equations in a table of physical quantities, with the generated LaTeX and required packages alongside](assets/editor.png)
+
+## Try your first table
+
+1. [Open the web editor](https://lunarnotes.ch/tabutex) and choose **inline-math** to explore the table above. To start from scratch, choose **Create a table**.
+2. Double-click a cell or press **F2**. In a text cell, try `Kinetic energy is $E = \frac{1}{2}mv^2$`. The grid previews the formula as you type.
+3. Drag across cells to select a range. Use **Home** to align the text or **Merge** to make a shared heading.
+4. Click a border and choose a line style. Select **None** to remove it. Turn on **Full line** to change the entire boundary.
+5. Click **Copy** beside **Required packages** and paste the packages into your document preamble. Then click **Copy table** and paste the table into the document body.
+
+Want a self-contained LaTeX file? Choose **Full document**. Save a **`.tabutex`** project as well so you can edit the grid again later.
+
+## Working with the grid
+
+Right-click a column letter or row number to insert, duplicate, move, resize or delete it. Drag across several headers first to apply the same action to all of them.
+
+![TabuTeX in the browser with column B selected and its right-click menu open on the coloured example](assets/columns.png)
+
+| To do this | Use |
+| --- | --- |
+| Pan a large table | Hold the middle mouse button and drag |
+| Zoom from 30% to 300% | Ctrl + mouse wheel over the grid |
+| Give the grid or code more room | Drag the dividers beside **LaTeX**, above **Properties** or above **Required packages** |
+| Move between cells | Arrow keys, Tab or Shift+Tab |
+| Extend a selection | Shift-click or drag |
+| Add a line inside a cell | Shift+Enter |
+| Copy, cut or paste | Ctrl+C, Ctrl+X or Ctrl+V |
+| Undo or redo | Ctrl+Z or Ctrl+Y |
+| Find and replace | Ctrl+F |
+| Create, open or save a project | Ctrl+N, Ctrl+O or Ctrl+S |
+
+If your browser reserves a shortcut, use the corresponding menu action.
+
+## Example projects
+
+Choose an example on the website or download a project and open it in either editor.
+
+| Project | What to try |
+| --- | --- |
+| [Measurements](examples/measurements.tabutex) | Align values and units, then change the horizontal rules. |
+| [Coloured](examples/coloured.tabutex) | Explore a merged heading, coloured cells and dotted borders. |
+| [Inline math](examples/inline-math.tabutex) | Mix text and formulas in the same sentence. |
+| [Equations](examples/equations.tabutex) | Compare inline and display math. |
+
+## Designing your table
+
+- **Layout** controls row heights, column widths and spacing. Use **Properties** for padding, offsets and individual content blocks. A width or height of zero uses the natural size.
+- **Merge** keeps the selected cells’ contents as separate blocks. **Unmerge** creates empty neighbouring cells. Use **Undo** to restore the original contents to their previous positions.
+- **Insert** adds images, equations, lists or raw LaTeX. For lists, put each item on its own line and indent nested items with two spaces per level.
+- **Borders** lets you draw, erase or pick a style. Dotted grey guides mark missing borders and disappear from the output.
+- **Table** controls captions, labels, float placement and repeating headers or footers.
+
+### Choosing a LaTeX environment
+
+| Goal | Choose |
+| --- | --- |
+| A regular table | `tabular` |
+| A specific width | `tabular*` for flexible spacing or `tabularx` for flexible columns |
+| A floating table | `table` or `table*` for a two-column span |
+| A table that continues across pages | `longtable` or `longtblr` |
+| Coloured, dashed or double rules | `tblr` from `tabularray` |
+
+Use **Convert to tabularray** when prompted for advanced borders. For trimmed horizontal rules, use **booktabs**.
+
+### Math and custom LaTeX
+
+In a **Text** block, wrap inline math in `$...$` or `\(...\)`. Type `\$` for a literal dollar sign. In an **Inline math** or **Display math** block, enter the expression directly.
+
+The preview approximates TeX spacing and line breaks. Unsupported expressions may appear as source. **Raw LaTeX** passes commands through unchanged, so include any extra packages your commands require.
+
+## Saving and exporting
+
+Both editors open the same `.tabutex` project format. Save a copy before switching devices. Recovery snapshots are taken every 15 seconds while you have unsaved changes.
+
+| | Browser | Linux desktop |
+| --- | --- | --- |
+| Editing and LaTeX generation | Local to your browser | Local to your computer |
+| Moving a project with images | Export a portable ZIP | Choose **File → Collect project and assets** and keep the project and assets folder together |
+| PDF, SVG and PNG | An explicit export sends the project and required assets to the Lunarnotes export service | Runs locally with Tectonic and Poppler |
+| Recovery | Stored in the current browser profile | Stored in the user configuration directory |
+
+For multipage tables, PDF keeps the pages together. SVG and PNG produce numbered images. Adjust PNG resolution in **Settings**. When copying LaTeX into an existing document, check image paths relative to your main `.tex` file.
+
+## Install on Linux
+
+### Arch Linux
 
 The package installs the **TabuTeX** application menu entry, icon, project file association and example tables. Run these commands as your regular user. If Rust and Cargo are already installed, omit `rustup` and the `rustup default stable` step.
 
@@ -25,7 +112,7 @@ The live preview works offline without a TeX installation. For PDF, SVG and PNG 
 sudo pacman -S --needed tectonic poppler
 ```
 
-### Run from source on Linux
+### Run from source
 
 Use current stable Rust, a C linker, OpenGL, libxkbcommon and a Wayland or X11 desktop. From the repository root, try the mixed text and math example.
 
@@ -34,50 +121,7 @@ export CARGO_TARGET_DIR="$HOME/rust_target"
 cargo run --release --locked -- examples/inline-math.tabutex
 ```
 
-## Editing the grid
-
-Double-click a cell or press **F2**. The input above the grid shows the source while the cell previews the result. Try `The temperature is $T = 25,^{\circ}\mathrm{C}$`. Use **Tab** to move right and **Shift+Tab** to move left. Navigation wraps between rows and skips covered cells in merged regions.
-
-Right-click a row number or column letter for operations on that selection. Hold **Ctrl** and turn the mouse wheel over the grid to zoom.
-
-![Column actions in TabuTeX](assets/columns.png)
-
-## Design a table
-
-1. Choose **+ New**. Select the environment, design, dimensions, width and alignment. The Table tab controls caption, label, float placement and repeating header or footer rows.
-2. Right-click a cell for editing, insertion, clipboard and split or merge actions. Right-click within a selected range to keep it selected. Use Shift+Enter for another line. The Properties panel edits the selected block. Click a column letter or row number to select a column or row. Drag across headers or Shift-click to extend the selection. Right-click a selected header to resize, duplicate, move or remove the selection, or add the same number of rows above or below or columns to the left or right. Use Ctrl+scroll over the canvas to zoom from 30% to 300%. Drag or Shift-click across cells for a range.
-3. Use **Home** for font controls and nine alignment anchors. The inspector sets width, height, indentation, offsets, fill and padding in millimetres. A zero text dimension uses the natural size. Select **Layout** to set track dimensions, spacing, distribution and order.
-4. Click a border to open **Borders**, or right-click it for a local menu. Choose a rule, colour and thickness. Select **Full line** before applying a change to a complete boundary. Draw, erase and pick styles directly on the grid. The **Apply to** menu applies the brush to selected cells. Drag a boundary to resize. Dotted grey guides represent absent borders.
-5. Use **Merge** on a range or **Split** on a cell. Splitting creates a finer underlying grid and spans the neighbours. Merging keeps nonempty content as blocks in the first cell. Unmerge creates blank neighbours. Undo restores the exact previous arrangement. Reordering that would break an existing rectangular span is rejected.
-6. The **Insert** tab adds text, PNG or JPEG images, PDF graphics, equations, lists and raw LaTeX. Use the block selector to switch between objects. Drag the round handle to reposition a block inside its cell and the square to resize it. For a vertically centred picture aligned to the right, select the picture and choose **Middle right**.
-7. In a **Text** block, mix prose with inline math using paired `$...$` or `\(...\)`. For example, type `The temperature is $T = 25,^{\circ}\mathrm{C}$`. Use `\$` for a literal dollar sign. The Properties editor shows the input while the canvas renders it. Several expressions can share one line. Open [the mixed text example](examples/inline-math.tabutex) to try it.
-8. In **Inline math** or **Display math**, enter an expression such as `a\cdot b` or `\frac{1}{2}mv^2`. Wrappers such as `$...$`, `\(...\)`, `\[...\]`, `math`, `displaymath` and `equation` are recognized and normalized to a single math block. For an exact numbered environment, use **Raw LaTeX**. See [the example project](examples/equations.tabutex). For lists, use one item per line and two spaces per nested level, up to three levels. Text outside inline expressions is escaped. Raw blocks are inserted verbatim. Supply any additional packages required by custom commands yourself.
-9. Choose a light, dark or system theme in Settings. The paper stays white by default. Adaptive paper and border guides only affect the editor. The GitHub icon in Settings opens [Matteo Frongillo's profile](https://github.com/matteofrongillo).
-
-## LaTeX and output
-
-The read-only pane highlights the selected cell. Copy the required packages into your preamble and the table into the document body, or copy the full standalone document. Save a fragment or a standalone file from **File → Export**. Standard tables use `tabular`, `tabular*`, `tabularx` or `longtable`. The `table` and `table*` presets wrap a `tabular` in a float. A caption on a standalone short table adds a float. Multipage tables stay outside floats.
-
-Use **Convert to tabularray** for coloured, dashed, dotted or double borders and variable vertical rule widths. The live code previews the advanced environment immediately. Confirm the switch before typeset export. Use classic booktabs for trimmed horizontal rules. Resolve warnings before typeset export. A helper macro local to the table handles rich cell layout. The canvas approximates TeX line breaks, alignment, spans and font metrics. Math blocks and standalone wrapped formulas in raw LaTeX use a local Rust renderer. Properties shows editable source while the canvas previews the expression. The preview omits equation numbers and falls back to source for incomplete or unsupported syntax. Other raw commands and PDF images show their source or filename.
-
-PDF, SVG and PNG export runs Tectonic with `--untrusted` on an isolated temporary copy, then uses Poppler's `pdftocairo` and Rust PDF processing to trim margins and convert pages. Only export trusted projects. Review paths and raw code first. The first export may need internet access to fetch packages. PNG resolution is configurable in Settings. Multipage SVG and PNG output uses numbered files. PDF keeps the pages together. Tectonic is never run by Cargo tests.
-
-## Files and recovery
-
-Projects are versioned JSON files with the extension `.tabutex`. Images are linked relative to the project when possible. Use **File → Collect project and assets** to create a portable copy with an adjacent assets directory. Saving a TeX file rebases image references to the output folder. For clipboard copies keep paths valid relative to the main document. Recovery and preferences use the user configuration directory. Recovery snapshots are written every 15 seconds while there are unsaved changes. Keep one editing session open at a time because the recovery file is shared.
-
-## Shortcuts and checks
-
-| Shortcut | Action |
-|---|---|
-| Ctrl+N / O / S | New, open, save |
-| Ctrl+Z / Y | Undo, redo |
-| Ctrl+A | Select table |
-| Ctrl+C / X / V | Copy, cut, paste cells or text |
-| Ctrl+F | Search and replace |
-| Tab / Shift+Tab | Next / previous cell |
-| Ctrl+scroll | Zoom the canvas |
-| Arrows, F2, Delete | Navigate, edit, clear content |
+## Development checks
 
 ```sh
 export CARGO_TARGET_DIR="$HOME/rust_target"
