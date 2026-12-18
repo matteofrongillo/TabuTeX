@@ -471,6 +471,12 @@ fn border_context_applies_to_target() {
     ed.choose("None");
     ed.choose("Solid");
     assert!(ed.app.t.v.iter().all(|r| r[1].kind == 1));
+    ed.choose("Solid");
+    ed.choose("None");
+    assert!(ed.app.t.v.iter().all(|r| r[1].kind == 0));
+    ed.choose("None");
+    ed.choose("Double");
+    assert!(ed.app.t.v.iter().all(|r| r[1].kind == 8));
     ed.choose("Remove line");
     assert!(ed.app.t.v.iter().all(|r| r[1].kind == 0));
 }

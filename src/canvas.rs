@@ -515,6 +515,7 @@ impl App {
                             }
                         }
                         let mut nearby = None;
+                        let mut nearest = 4.;
                         for h in [true, false] {
                             let lines = if h { &self.t.h } else { &self.t.v };
                             for (r, row) in lines.iter().enumerate() {
@@ -529,10 +530,12 @@ impl App {
                                     } else {
                                         pos2(xs[c], ys[r + 1])
                                     };
-                                    let over = pointer.is_some_and(|pos| {
-                                        Rect::from_two_pos(a, b).expand(4.).contains(pos)
+                                    let distance = pointer.map_or(f32::INFINITY, |pos| {
+                                        Rect::from_two_pos(a, b).distance_to_pos(pos)
                                     });
-                                    if over {
+                                    let over = distance <= 4.;
+                                    if distance <= nearest {
+                                        nearest = distance;
                                         nearby = Some(edge)
                                     }
                                     line(&p, [a, b], l, unit, self.prefs.guides, dark);
@@ -543,7 +546,8 @@ impl App {
                                                 h == k && if h { r == i } else { c == j }
                                             })
                                     {
-                                        p.line_segment([a, b], (3., ACCENT));
+                                        p.circle_filled(a, 3., ACCENT);
+                                        p.circle_filled(b, 3., ACCENT);
                                     }
                                 }
                             }
