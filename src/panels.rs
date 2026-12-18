@@ -435,9 +435,20 @@ impl App {
                                     .prefix("Footer rows "),
                             );
                         } else {
-                            ui.label("Placement");
-                            ui.add(TextEdit::singleline(&mut self.t.placement).desired_width(54.));
-                            self.t.placement.retain(|c| "htbp!".contains(c));
+                            ui.label("In-text placement").on_hover_text("H: exactly here · h: here if possible · t: top · b: bottom · p: float page · !: relax limits");
+                            let current = self.t.float_placement().unwrap_or("");
+                            let mut selected = current;
+                            ComboBox::from_id_salt("placement")
+                                .selected_text(if current.is_empty() { "No float" } else { current })
+                                .show_ui(ui, |ui| {
+                                    for value in self.t.placement_options() {
+                                        ui.selectable_value(&mut selected, value, if value.is_empty() { "No float" } else { value });
+                                    }
+                                });
+                            if current != selected {
+                                let value = selected.to_owned();
+                                self.t.set_placement(&value);
+                            }
                         }
                     }
                     _ => {

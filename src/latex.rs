@@ -363,7 +363,7 @@ pub fn generate(t: &Table, indent: usize, base: &Path) -> Source {
     let mut d = Deps::default();
     let adv = t.env >= 6;
     let multi = matches!(t.env, 4 | 7);
-    let float = matches!(t.env, 0 | 5) || (!multi && !t.caption.is_empty());
+    let float = t.float_placement().is_some();
     let wrapper = if t.env == 5 { "table*" } else { "table" };
     let env = [
         "tabular",
@@ -447,12 +447,10 @@ pub fn generate(t: &Table, indent: usize, base: &Path) -> Source {
         d.warnings
             .insert("Add a caption to activate the label".into());
     }
-    if float {
-        let placement = if t.placement.is_empty() {
-            "htbp"
-        } else {
-            &t.placement
-        };
+    if let Some(placement) = t.float_placement() {
+        if placement == "H" {
+            d.names.insert("float");
+        }
         writeln!(s, "\\begin{{{wrapper}}}[{placement}]").unwrap();
     } else {
         s.push_str("\\begingroup\n")
@@ -616,6 +614,7 @@ pub fn generate(t: &Table, indent: usize, base: &Path) -> Source {
         s.push_str("\\par\n\\endgroup\n")
     }
     for name in [
+        "float",
         "xcolor",
         "array",
         "colortbl",

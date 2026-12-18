@@ -278,7 +278,13 @@ fn interactive_grid() {
 }
 #[test]
 fn demo_projects() {
-    for name in ["measurements", "coloured", "equations", "inline-math"] {
+    for name in [
+        "measurements",
+        "coloured",
+        "equations",
+        "inline-math",
+        "studio-budget",
+    ] {
         let t = read(&PathBuf::from(format!("examples/{name}.tabutex"))).unwrap();
         assert!(source(&t).warnings.is_empty());
     }
@@ -843,4 +849,44 @@ fn middle_pan_moves_only_canvas() {
     );
     assert_eq!(ed.app.start, (0, 0));
     assert_eq!(ed.app.saved, ed.app.t);
+}
+
+#[test]
+fn placement_updates_wrapper_and_packages() {
+    for env in 0..8 {
+        let mut t = Table::new(2, 2, env, 0);
+        assert_eq!(t.placement, "H");
+        if matches!(env, 4 | 7) {
+            assert!(t.float_placement().is_none());
+            assert!(!source(&t).packages.contains("{float}"));
+            continue;
+        }
+        let wrapper = if env == 5 { "table*" } else { "table" };
+        for v in t.clone().placement_options() {
+            t.set_placement(v);
+            t.validate().unwrap();
+            let s = source(&t);
+            assert_eq!(s.packages.contains("{float}"), v == "H");
+            if v.is_empty() {
+                assert!(!s.code.contains(r"\begin{table}"));
+            } else {
+                assert!(s.code.starts_with(&format!(r"\begin{{{wrapper}}}[{v}]")));
+            }
+        }
+    }
+}
+
+#[test]
+fn placement_dropdown_updates_live_code() {
+    let mut ed = Editor::new();
+    ed.app.tab = 4;
+    ed.idle();
+    ed.choose("H");
+    ed.choose("ht");
+    assert!(ed.app.src().code.starts_with(r"\begin{table}[ht]"));
+    assert!(!ed.app.src().packages.contains("{float}"));
+    ed.choose("ht");
+    ed.choose("H");
+    assert!(ed.app.src().code.starts_with(r"\begin{table}[H]"));
+    assert!(ed.app.src().packages.contains("{float}"));
 }

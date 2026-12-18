@@ -3,7 +3,7 @@
   "env": 6,
   "caption": "Measurements",
   "label": "tab:measurements",
-  "placement": "htbp",
+  "placement": "H",
   "align": 1,
   "width": 150.0,
   "header": 0,

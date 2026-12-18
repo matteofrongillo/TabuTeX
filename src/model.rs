@@ -146,6 +146,9 @@ pub struct Table {
     pub caption: String,
     pub label: String,
     pub placement: String,
+    // Explicit placement can wrap a captionless tabular without changing its environment.
+    #[serde(default)]
+    pub wrap_table: bool,
     pub align: usize,
     pub width: f32,
     pub header: usize,
@@ -161,13 +164,49 @@ pub struct Table {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Edge(pub bool, pub usize, pub usize); // horizontal, row, column
 impl Table {
+    pub fn optional_float(&self) -> bool {
+        matches!(self.env, 1..=3 | 6) && self.caption.is_empty()
+    }
+
+    pub fn float_placement(&self) -> Option<&str> {
+        if matches!(self.env, 4 | 7) || (self.optional_float() && !self.wrap_table) {
+            None
+        } else if self.placement.is_empty() {
+            Some("H")
+        } else {
+            Some(&self.placement)
+        }
+    }
+
+    pub fn set_placement(&mut self, value: &str) {
+        self.wrap_table = self.optional_float() && !value.is_empty();
+        self.placement = if value.is_empty() { "H" } else { value }.into();
+    }
+
+    pub fn placement_options(&self) -> Vec<&str> {
+        // All nonempty subsets of h, t, b and p, with and without relaxed limits.
+        let mut options = vec![
+            "H", "h", "t", "b", "p", "ht", "hb", "hp", "tb", "tp", "bp", "htb", "htp", "hbp",
+            "tbp", "htbp", "!h", "!t", "!b", "!p", "!ht", "!hb", "!hp", "!tb", "!tp", "!bp",
+            "!htb", "!htp", "!hbp", "!tbp", "!htbp",
+        ];
+        if self.optional_float() {
+            options.insert(0, "");
+        }
+        if !self.placement.is_empty() && !options.contains(&self.placement.as_str()) {
+            options.push(&self.placement);
+        }
+        options
+    }
+
     pub fn new(n: usize, m: usize, env: usize, style: usize) -> Self {
         let mut t = Self {
             version: 1,
             env,
             caption: String::new(),
             label: String::new(),
-            placement: "htbp".into(),
+            placement: "H".into(),
+            wrap_table: false,
             align: 1,
             width: 150.,
             header: 0,
@@ -262,7 +301,7 @@ impl Table {
                     .label
                     .chars()
                     .all(|ch| ch.is_ascii_alphanumeric() || ":_-.".contains(ch))
-                && self.placement.chars().all(|ch| "htbp!".contains(ch))
+                && (self.placement == "H" || self.placement.chars().all(|ch| "htbp!".contains(ch)))
                 && self.align < 3
                 && n > 0
                 && m > 0

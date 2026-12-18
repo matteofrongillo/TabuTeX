@@ -8,16 +8,6 @@ Build LaTeX tables visually. Edit cells, merge headers and draw borders while Ta
 
 ![TabuTeX on Linux showing inline equations in a table of physical quantities, with the generated LaTeX and required packages alongside](assets/editor.png)
 
-## Try your first table
-
-1. [Open the web editor](https://lunarnotes.ch/tabutex) and choose **inline-math** to explore the table above. To start from scratch, choose **Create a table**.
-2. Double-click a cell or press **F2**. In a text cell, try `Kinetic energy is $E = \frac{1}{2}mv^2$`. The grid previews the formula as you type.
-3. Drag across cells to select a range. Use **Home** to align the text or **Merge** to make a shared heading.
-4. Click a border and choose a line style. Select **None** to remove it. Turn on **Full line** to change the entire boundary.
-5. Click **Copy** beside **Required packages** and paste the packages into your document preamble. Then click **Copy table** and paste the table into the document body.
-
-Want a self-contained LaTeX file? Choose **Full document**. Save a **`.tabutex`** project as well so you can edit the grid again later.
-
 ## Working with the grid
 
 Right-click a column letter or row number to insert, duplicate, move, resize or delete it. Drag across several headers first to apply the same action to all of them.
@@ -41,10 +31,17 @@ If your browser reserves a shortcut, use the corresponding menu action.
 
 ## Example projects
 
+[**Studio renovation budget**](examples/studio-budget.tabutex) shows how a CHF 150 saving on equipment offsets a CHF 80 overrun on room treatment. The project finishes CHF 70 under budget.
+
+![Studio budget with indented expenses, colour-coded balances and a dark teal total row](assets/studio-budget.png)
+
+The shaded rows show category totals. Indented items explain each subtotal. Dotted rules separate expenses, a dashed line marks the balance column, and a heavier rule sets off the final total. Mint highlights savings and amber flags overruns. The signs also make the figures readable in greyscale.
+
 Choose an example on the website or download a project and open it in either editor.
 
 | Project | What to try |
 | --- | --- |
+| [Studio budget](examples/studio-budget.tabutex) | Compare row heights, font sizes, indentation and border styles. |
 | [Measurements](examples/measurements.tabutex) | Align values and units, then change the horizontal rules. |
 | [Coloured](examples/coloured.tabutex) | Explore a merged heading, coloured cells and dotted borders. |
 | [Inline math](examples/inline-math.tabutex) | Mix text and formulas in the same sentence. |
@@ -69,6 +66,14 @@ Choose an example on the website or download a project and open it in either edi
 | Coloured, dashed or double rules | `tblr` from `tabularray` |
 
 Use **Convert to tabularray** when prompted for advanced borders. For trimmed horizontal rules, use **booktabs**.
+
+### In-text placement
+
+Open **Table → In-text placement** to change the generated LaTeX immediately. New floats default to `H` (exactly here). TabuTeX includes `\usepackage{float}` in **Required packages** when needed.
+
+Choose `h` for here if possible, `t` for the top of a page, `b` for the bottom or `p` for a float page. Combine them to allow several positions. For example, `!htbp` allows all four and relaxes LaTeX’s float limits.
+
+For a captionless grid, choose **No float** to omit the surrounding `table` environment. Multipage tables cannot float.
 
 ### Math and custom LaTeX
 
