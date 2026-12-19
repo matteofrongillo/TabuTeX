@@ -42,11 +42,65 @@ fn mm(ui: &mut Ui, name: &str, v: &mut f32, min: f32) -> bool {
     )
     .changed()
 }
+fn colour_menu(ui: &mut Ui, value: &mut Color) {
+    let trigger = ui
+        .add(Button::new("").fill(color(*value)).min_size(vec2(28., 20.)))
+        .on_hover_text("Choose colour");
+    let id = trigger.id.with("spectrum");
+    let mut spectrum = ui.data(|data| data.get_temp::<bool>(id).unwrap_or_default());
+    if trigger.clicked() {
+        spectrum = false;
+    }
+    Popup::menu(&trigger)
+        .close_behavior(PopupCloseBehavior::CloseOnClickOutside)
+        .show(|ui| {
+            ui.set_min_width(238.);
+            ui.horizontal(|ui| {
+                ui.selectable_value(&mut spectrum, false, "Colours");
+                ui.selectable_value(&mut spectrum, true, "Spectrum");
+            });
+            ui.separator();
+            if spectrum {
+                ui.spacing_mut().slider_width = 238.;
+                let mut picked = color(*value);
+                if egui::color_picker::color_picker_color32(
+                    ui,
+                    &mut picked,
+                    egui::color_picker::Alpha::Opaque,
+                ) {
+                    *value = picked.to_srgba_unmultiplied()[..3].try_into().unwrap();
+                }
+            } else {
+                ui.spacing_mut().item_spacing = vec2(3., 3.);
+                for row in include_str!("palette.txt").lines() {
+                    ui.horizontal(|ui| {
+                        for hex in row.split_whitespace() {
+                            let rgb = u32::from_str_radix(hex, 16).unwrap();
+                            let swatch = [(rgb >> 16) as u8, (rgb >> 8) as u8, rgb as u8];
+                            let mut button = Button::new("").fill(color(swatch)).corner_radius(2);
+                            if *value == swatch {
+                                button = button.stroke(Stroke::new(2., ACCENT));
+                            }
+                            if ui
+                                .add_sized([21., 21.], button)
+                                .on_hover_text(format!("#{hex}"))
+                                .clicked()
+                            {
+                                *value = swatch;
+                                ui.close();
+                            }
+                        }
+                    });
+                }
+            }
+            ui.data_mut(|data| data.insert_temp(id, spectrum));
+        });
+}
 fn paint(ui: &mut Ui, name: &str, v: &mut Color) {
     if !name.is_empty() {
         ui.label(name);
     }
-    ui.color_edit_button_srgb(v);
+    colour_menu(ui, v);
     let id = ui.next_auto_id();
     let mut text = ui
         .data_mut(|d| d.get_temp::<String>(id))
@@ -687,7 +741,7 @@ impl App {
                 .speed(0.5)
                 .suffix(" pt"),
         );
-        ui.color_edit_button_srgb(&mut v.color);
+        colour_menu(ui, &mut v.color);
         combo(
             ui,
             "textalign",

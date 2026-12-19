@@ -944,3 +944,14 @@ fn corner_selects_all_cells_including_merges() {
     assert!(ed.app.header_axis.is_none());
     assert_eq!(ed.app.t, before);
 }
+
+#[test]
+fn colour_tabs_and_fill_swatch() {
+    let mut ed = Editor::new();
+    ed.click(ed.label("Fill") + vec2(32., 0.), PointerButton::Primary);
+    ed.choose("Spectrum");
+    ed.choose("Colours");
+    let tab = ed.label("Colours");
+    ed.click(tab + vec2(0., 36.), PointerButton::Primary);
+    assert_ne!(ed.app.t.cells[&ed.app.id()].bg, WHITE);
+}
